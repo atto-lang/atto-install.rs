@@ -1,0 +1,15 @@
+schema_version = "1"
+
+[package]
+name = "atto-install"
+version = "0.1.0"
+kind = "cli"
+description = "AttoLang component installation planning"
+license = "UNLICENSED"
+
+[package.repository]
+vcs = "git"
+url = "https://github.com/atto-lang/atto-install.rs"
+
+[cli]
+name = "atto-install"
