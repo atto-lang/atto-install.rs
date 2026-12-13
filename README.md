@@ -16,3 +16,23 @@ The inventory is a snapshot of the public launcher Component enum at commit 8380
 CLI source is at cli/src/main.rs, its Cargo manifest at cli/Cargo.toml and reusable logic in src/lib.rs. Other interfaces are reserved. Private repository metadata uses UNLICENSED pending an explicit license decision. No release or launcher routing change is implied.
 
 Follow [organization governance](https://github.com/atto-lang/.github/blob/main/AGENTS.md).
+
+## Extraction and installation contract
+
+The production implementation currently lives in [atto-cli components.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/components.rs), not this preview. Preserve the launcher as the trust anchor for the exact version and host-target catalog until a separately qualified shared implementation exists. Do not add a second resolver. Toolchain selection belongs to [atto-toolchain.rs #1](https://github.com/atto-lang/atto-toolchain.rs/pull/1) and the advisory dependency closure in [#2](https://github.com/atto-lang/atto-toolchain.rs/pull/2); neither is an authenticated catalog.
+
+Proposed acceptance gates for extraction:
+
+| Operation | Acceptance requirement |
+| --- | --- |
+| plan | Preview exact approved component identities and dependencies without network or cache mutation; label unavailable/unqualified explicitly |
+| acquire | Approved release source, exact target/version, pinned archive byte length and digest; no fallback on mismatch |
+| stage | Existing bounded archive entrypoint admission, verify executable length and digest; staging is not published |
+| publish | Same destination locking and atomic publication semantics as the launcher; preserve valid cached entry on failed staging |
+| reuse | Recheck cached bytes before launch; offline mode must refuse missing/invalid entries without network |
+| import | Same admission path for an explicitly supplied archive; no bypass of release catalog |
+| distribution | Qualify actual release artifacts per platform via approved Zed/GitHub release channels before adding Homebrew/curl instructions |
+
+Do not interpret an advisory preview, a structurally valid manifest, or a successful download as installation success. Current preview-only CLI remains `atto-install --plan COMPONENT...`; no new live install flags or routes are introduced. The existing `atto toolchain list/install/import` owns real operations. Independent Rust extraction and actual public-release qualification remain pending.
+
+Regression obligations: exact direct/launcher behavior, empty and warm cache, failed acquisition, interrupted staging, corrupted artifact, mismatched target/version, repeated/concurrent acquisition, offline missing dependency, output on stderr versus stdout, and compatibility with the old release catalog. Tests must verify actual filesystem effects in isolated fixtures, not only simulate the intended sequence.
