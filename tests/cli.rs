@@ -11,6 +11,12 @@ fn actual_preview() {
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(text.contains("index\tatto-index"));
     assert!(text.contains("build\tatto-build"));
+    let added = run(&["--plan", "debug", "format", "replay"]);
+    assert!(added.status.success());
+    let added = String::from_utf8(added.stdout).unwrap();
+    for row in ["debug\tatto-debug", "format\tatto-format", "replay\tatto-replay"] {
+        assert!(added.contains(row));
+    }
     assert!(text.contains("no versions resolved, no installation"));
 }
 
